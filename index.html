@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banco de Minutas — 2ª Serventia Registral de Petrolina</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface-alt: #f9fafb;
+    --border: #d1d5db;
+    --border-light: #e5e7eb;
+    --primary: #1e3a5f;
+    --primary-hover: #15294a;
+    --accent: #047857;
+    --accent-hover: #036046;
+    --danger: #b91c1c;
+    --danger-hover: #991b1b;
+    --text: #111827;
+    --text-muted: #4b5563;
+    --text-subtle: #6b7280;
+    --variable: #c2410c;
+    --variable-bg: #fff7ed;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 10px 30px rgba(0,0,0,0.15);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow-md);
+    z-index: 10;
+    position: relative;
+  }
+  .header-title { display: flex; align-items: center; gap: 12px; }
+  .header-title h1 { font-size: 17px; font-weight: 600; letter-spacing: 0.3px; }
+  .header-title .subtitle { font-size: 12px; opacity: 0.8; font-weight: 400; }
+  .header-actions { display: flex; gap: 8px; }
+
+  .btn {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary { background: rgba(255,255,255,0.15); color: #fff; }
+  .btn-secondary:hover { background: rgba(255,255,255,0.25); }
+  .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { background: var(--surface-alt); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: var(--danger-hover); }
+  .btn-large { padding: 10px 20px; font-size: 14px; }
+
+  /* ===== MAIN LAYOUT ===== */
+  .main { display: flex; height: calc(100vh - 56px); }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    width: 360px;
+    background: var(--surface);
+    border-right: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .sidebar-header {
+    padding: 16px;
+    border-bottom: 1px solid var(--border-light);
+    background: var(--surface-alt);
+  }
+  .sidebar-header h2 {
+    font-size: 12px; font-weight: 600; text-transform: uppercase;
+    color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 12px;
+  }
+  .filter-group { margin-bottom: 10px; }
+  .filter-group:last-child { margin-bottom: 0; }
+  .filter-group label {
+    display: block; font-size: 11px; color: var(--text-subtle);
+    margin-bottom: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  .filter-group input, .filter-group select {
+    width: 100%; padding: 7px 10px; border: 1px solid var(--border);
+    border-radius: 5px; font-size: 13px; font-family: inherit;
+    background: #fff; transition: border-color 0.15s;
+  }
+  .filter-group input:focus, .filter-group select:focus {
+    outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.1);
+  }
+
+  .minuta-list { flex: 1; overflow-y: auto; padding: 8px 0; }
+  .minuta-list-header {
+    padding: 8px 16px; font-size: 11px; font-weight: 600;
+    text-transform: uppercase; color: var(--text-subtle); letter-spacing: 0.5px;
+    background: var(--surface-alt); border-bottom: 1px solid var(--border-light);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .minuta-count {
+    background: var(--primary); color: #fff;
+    padding: 2px 8px; border-radius: 10px; font-size: 10px;
+  }
+  .minuta-item {
+    padding: 10px 16px; cursor: pointer;
+    border-bottom: 1px solid var(--border-light);
+    transition: background 0.1s;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .minuta-item:hover { background: var(--surface-alt); }
+  .minuta-item.active {
+    background: #dbeafe; border-left: 3px solid var(--primary); padding-left: 13px;
+  }
+  .minuta-item .name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .minuta-item .category { font-size: 11px; color: var(--text-subtle); }
+  .empty-list { padding: 40px 20px; text-align: center; color: var(--text-subtle); font-size: 13px; }
+
+  /* ===== CONTENT AREA ===== */
+  .content { flex: 1; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
+  .content-header {
+    padding: 14px 24px; background: var(--surface);
+    border-bottom: 1px solid var(--border-light);
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .content-title { flex: 1; min-width: 0; }
+  .content-title h2 {
+    font-size: 16px; font-weight: 600; color: var(--text);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .content-title .meta { font-size: 12px; color: var(--text-subtle); margin-top: 2px; }
+  .content-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+  .content-body { flex: 1; padding: 24px; overflow-y: auto; background: var(--bg); }
+  .text-display {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 24px 32px;
+    box-shadow: var(--shadow-sm);
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    word-wrap: break-word;
+    max-width: 900px;
+    margin: 0 auto;
+    min-height: 100%;
+    font-family: "Times New Roman", "Liberation Serif", Times, serif;
+  }
+  .text-display p { margin: 0 0 10px; }
+  .text-display p:last-child { margin-bottom: 0; }
+  .text-display ul, .text-display ol { margin: 0 0 10px 24px; }
+  .text-display .variable {
+    background: var(--variable-bg);
+    color: var(--variable);
+    padding: 0 4px;
+    border-radius: 3px;
+    font-weight: 500;
+    border: 1px solid #fed7aa;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 0.92em;
+  }
+  .text-display .ou-divider {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .empty-state {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    height: 100%; color: var(--text-subtle); text-align: center; padding: 40px;
+  }
+  .empty-state svg { width: 64px; height: 64px; opacity: 0.4; margin-bottom: 16px; }
+  .empty-state h3 { font-size: 18px; font-weight: 500; color: var(--text-muted); margin-bottom: 8px; }
+  .empty-state p { font-size: 14px; max-width: 320px; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100; padding: 20px; backdrop-filter: blur(2px);
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal {
+    background: var(--surface); border-radius: 10px; box-shadow: var(--shadow-lg);
+    width: 100%; max-width: 820px; max-height: 92vh;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-header {
+    padding: 18px 24px; background: var(--primary); color: #fff;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-header h3 { font-size: 16px; font-weight: 600; }
+  .modal-close {
+    background: none; border: none; color: #fff; cursor: pointer;
+    padding: 4px; font-size: 20px; line-height: 1; opacity: 0.8; transition: opacity 0.15s;
+  }
+  .modal-close:hover { opacity: 1; }
+  .modal-body { padding: 24px; overflow-y: auto; flex: 1; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block; font-size: 12px; font-weight: 600;
+    color: var(--text-muted); margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  .form-group input, .form-group select {
+    width: 100%; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 6px;
+    font-size: 14px; font-family: inherit;
+    background: #fff; transition: border-color 0.15s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.1);
+  }
+  .form-hint {
+    font-size: 11px; color: var(--text-subtle);
+    margin-top: 4px; line-height: 1.5;
+  }
+  .form-hint code {
+    background: var(--variable-bg); color: var(--variable);
+    padding: 1px 5px; border-radius: 3px;
+    font-family: "Courier New", monospace; font-size: 11px;
+    border: 1px solid #fed7aa;
+  }
+
+  /* ===== EDITOR ===== */
+  .rich-editor-wrapper {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .rich-editor-wrapper:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.1);
+  }
+  .editor-toolbar {
+    display: flex; flex-wrap: wrap;
+    gap: 2px; padding: 6px 8px;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border-light);
+    align-items: center;
+  }
+  .tb-btn {
+    background: transparent; border: 1px solid transparent;
+    border-radius: 4px; padding: 5px 8px;
+    cursor: pointer; font-size: 13px;
+    color: var(--text); min-width: 30px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: inherit; transition: all 0.1s;
+  }
+  .tb-btn:hover { background: #e5e7eb; border-color: var(--border); }
+  .tb-btn:active { background: #d1d5db; }
+  .tb-btn b { font-weight: 700; }
+  .tb-btn i { font-style: italic; }
+  .tb-btn u { text-decoration: underline; }
+  .tb-btn s { text-decoration: line-through; }
+  .tb-sep {
+    width: 1px; height: 20px;
+    background: var(--border-light); margin: 0 4px;
+  }
+  .tb-select {
+    border: 1px solid var(--border); border-radius: 4px;
+    background: #fff; padding: 4px 6px;
+    font-size: 12px; font-family: inherit;
+    cursor: pointer;
+  }
+  .tb-color {
+    width: 28px; height: 26px;
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 0; cursor: pointer; background: #fff;
+  }
+  .tb-label {
+    font-size: 11px; color: var(--text-subtle);
+    padding: 0 6px; font-weight: 500;
+  }
+
+  .rich-editor {
+    min-height: 280px;
+    max-height: 480px;
+    overflow-y: auto;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.7;
+    outline: none;
+    background: #fff;
+    color: var(--text);
+    font-family: "Times New Roman", Times, serif;
+  }
+  .rich-editor:empty::before {
+    content: attr(data-placeholder);
+    color: var(--text-subtle);
+    pointer-events: none;
+    font-family: -apple-system, sans-serif;
+    font-style: italic;
+  }
+  .rich-editor p { margin: 0 0 8px; }
+  .rich-editor ul, .rich-editor ol { margin: 0 0 8px 24px; }
+
+  .modal-footer {
+    padding: 14px 24px; background: var(--surface-alt);
+    border-top: 1px solid var(--border-light);
+    display: flex; justify-content: space-between; gap: 8px;
+  }
+  .modal-footer-left { display: flex; gap: 8px; }
+  .modal-footer-right { display: flex; gap: 8px; }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--text); color: #fff;
+    padding: 12px 24px; border-radius: 8px;
+    font-size: 14px; font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    opacity: 0; transition: all 0.3s ease; z-index: 200;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast.success { background: var(--accent); }
+  .toast.error { background: var(--danger); }
+
+  /* ===== ICONS ===== */
+  .icon {
+    width: 16px; height: 16px;
+    stroke: currentColor; stroke-width: 2; fill: none;
+    stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+  @media (max-width: 768px) {
+    .sidebar { width: 100%; max-width: 100%; }
+    .main { flex-direction: column; }
+    .sidebar { height: 40%; }
+    .header-title .subtitle { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">
+    <svg class="icon" style="width: 24px; height: 24px;" viewBox="0 0 24 24">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+      <polyline points="14 2 14 8 20 8"/>
+      <line x1="9" y1="13" x2="15" y2="13"/>
+      <line x1="9" y1="17" x2="15" y2="17"/>
+    </svg>
+    <div>
+      <h1>Banco de Minutas</h1>
+      <div class="subtitle">2ª Serventia Registral de Petrolina — Registro de Imóveis, RTD e RCPJ</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-secondary" onclick="exportData()" title="Baixar backup das minutas">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Exportar
+    </button>
+    <button class="btn btn-secondary" onclick="document.getElementById('importInput').click()" title="Importar minutas">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Importar
+    </button>
+    <input type="file" id="importInput" accept=".json" style="display:none" onchange="importData(event)">
+    <button class="btn btn-primary" onclick="openModal()">
+      <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nova Minuta
+    </button>
+  </div>
+</header>
+
+<div class="main">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>Opções de localização</h2>
+      <div class="filter-group">
+        <label>Categoria</label>
+        <select id="categoryFilter" onchange="renderList()">
+          <option value="">Todas as categorias</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Localizar por</label>
+        <input type="text" id="searchInput" placeholder="Buscar pelo nome..." oninput="renderList()">
+      </div>
+    </div>
+    <div class="minuta-list-header">
+      <span>Minutas disponíveis</span>
+      <span class="minuta-count" id="minutaCount">0</span>
+    </div>
+    <div class="minuta-list" id="minutaList"></div>
+  </aside>
+
+  <main class="content">
+    <div id="contentArea">
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <h3>Nenhuma minuta selecionada</h3>
+        <p>Selecione uma minuta na barra lateral para visualizar o texto, ou crie uma nova clicando em <strong>"Nova Minuta"</strong>.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay hidden" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Nova Minuta</h3>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Nome da minuta *</label>
+        <input type="text" id="inputName" placeholder="Ex.: FAR - ABERTURA DE MATRÍCULA - VIVENDAS">
+      </div>
+      <div class="form-group">
+        <label>Categoria *</label>
+        <input type="text" id="inputCategory" list="categoryList" placeholder="Ex.: Abertura, registro e averbação">
+        <datalist id="categoryList"></datalist>
+        <div class="form-hint">Digite uma categoria existente ou crie uma nova.</div>
+      </div>
+      <div class="form-group">
+        <label>Registro/Av. (opcional)</label>
+        <input type="text" id="inputRegistroAv" placeholder="Ex.: Av. 3 - Edificação">
+      </div>
+      <div class="form-group">
+        <label>Texto da minuta *</label>
+        <div class="rich-editor-wrapper">
+          <div class="editor-toolbar">
+            <button type="button" class="tb-btn" onmousedown="event.preventDefault()" onclick="execCmd('bold')" title="Negrito (Ctrl+B)"><b>B</b></button>
+            <button type="button" class="tb-btn" onmousedown="event.preventDefault()" onclick="execCmd('italic')" title="Itálico (Ctrl+I)"><i>I</i></button>
+            <button type="button" class="tb-btn" onmousedown="event.preventDefault()" onclick="execCmd('underline')" title="Sublinhado (Ctrl+U)"><u>U</u></button>
+            <button type="button" class="tb-btn" onmousedown="event.preventDefault()" onclick="execCmd('strikeThrough')" title="Tachado"><s>S</s></button>
+            <span class="tb-sep"></span>
+            <button type="button" class="tb-btn" onmousedown="event.preventDefault()" onclick="execCmd('justifyLeft')" title="Alinhar à esquerda">⯇</button>
+            <button type="button" class="tb-btn" onmousedown="event.preventDefault()" onclick="execCmd('justifyCenter')" title="Centralizar">≡</button>
+            <button type="button" class="tb-btn" onmousedown="event.preventDefault()" onclick="execCmd('justifyRight')" title="Alinhar à direita">⯈</button>
+            <button type="button" class="tb-btn" onmousedown="event.preventDefault()" onclick="execCmd('justifyFull')" title="Justificar">☰</button>
+            <span class="tb-sep"></span>
+            <button type="button" class="tb-btn" onmousedown="event.preventDefault()" onclick="execCmd('insertUnorderedList')" title="Lista com marcadores">• ⋮</button>
+            <button type="button" class="tb-btn" onmousedown="event.preventDefault()" onclick="execCmd('insertOrderedList')" title="Lista numerada">1. ⋮</button>
+            <button type="button" class="tb-btn" onmousedown="event.preventDefault()" onclick="execCmd('outdent')" title="Diminuir recuo">⇤</button>
+            <button type="button" class="tb-btn" onmousedown="event.preventDefault()" onclick="execCmd('indent')" title="Aumentar recuo">⇥</button>
+            <span class="tb-sep"></span>
+            <span class="tb-label">Cor:</span>
+            <input type="color" class="tb-color" value="#000000" onchange="execCmd('foreColor', this.value)" title="Cor do texto">
+            <span class="tb-sep"></span>
+            <select class="tb-select" onchange="execCmd('fontSize', this.value); this.value='3'" title="Tamanho da fonte">
+              <option value="3">Tamanho</option>
+              <option value="1">8pt</option>
+              <option value="2">10pt</option>
+              <option value="3">12pt</option>
+              <option value="4">14pt</option>
+              <option value="5">18pt</option>
+              <option value="6">24pt</option>
+            </select>
+            <span class="tb-sep"></span>
+            <button type="button" class="tb-btn" onmousedown="event.preventDefault()" onclick="execCmd('removeFormat')" title="Limpar formatação">⌫ format</button>
+          </div>
+          <div
+            class="rich-editor"
+            id="inputText"
+            contenteditable="true"
+            data-placeholder="Digite o texto da minuta aqui — ou cole direto do Word com Ctrl+V que a formatação é preservada.">
+          </div>
+        </div>
+        <div class="form-hint">
+          <strong>Dica:</strong> use <code>[nome_da_variável]</code> para marcar campos a preencher depois — ficam destacados em laranja na visualização final. Para copiar do Word: selecione o texto formatado lá, copie (Ctrl+C) e cole aqui (Ctrl+V) — negrito, sublinhado, alinhamento e listas são preservados.
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-footer-left">
+        <button class="btn btn-danger" id="deleteBtn" onclick="deleteMinuta()" style="display:none">
+          <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          Excluir
+        </button>
+      </div>
+      <div class="modal-footer-right">
+        <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveMinuta()">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Salvar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============== ESTADO ==============
+const STORAGE_KEY = 'cartorio_petrolina_minutas_v2';
+const LEGACY_KEY = 'cartorio_petrolina_minutas_v1';
+let minutas = [];
+let selectedId = null;
+let editingId = null;
+
+// ============== MINUTAS DE EXEMPLO (com formatação rica) ==============
+const SAMPLE_MINUTAS = [
+  {
+    id: 'sample-1',
+    name: 'Edificação/construção - NCN',
+    category: 'Abertura, registro e averbação',
+    registroAv: 'Av. 3 - Edificação',
+    text: `<p>AV-3-25.328 - PROTOCOLO 45.077 - 01/10/2025. <b>EDIFICAÇÃO</b>: Procede-se, através de requerimento datado de [data_extenso_requerimento], à averbação da <b>EDIFICAÇÃO</b> do imóvel, objeto da presente matrícula, como sendo:</p>
+<p><b>01. UM IMÓVEL COM <u>UMA</u> EDIFICAÇÃO:</b><br>
+Um imóvel residencial unifamiliar n° 1030 número 1030, localizado na Avenida Projetada 02[lembrar_de_colocar_o_logradouro], Lote 05 da Quadra O, Loteamento Nossa Senhora de Fátima, bairro Pedro Raimundo, Petrolina-PE, possuindo os seguintes compartimentos: [compartimentos/cômodos]. Área total construída: [área_total_construída]m².</p>
+<p style="text-align:center"><b>OU</b></p>
+<p><b>01. IMÓVEL COM <u>DUAS</u> EDIFICAÇÕES:</b><br>
+Um imóvel residencial unifamiliar n° 1030 número(s) [Nº_IMÓVEL] e [Nº_IMÓVEL_B], localizado na Avenida Projetada 02[lembrar_de_colocar_o_logradouro], Lote 05 da Quadra O, Loteamento Nossa Senhora de Fátima, bairro Pedro Raimundo, Petrolina-PE, possuindo os seguintes compartimentos: imóvel n° [nº_imóvel]: [compartimentos/cômodos]; imóvel [nº_imóvel]-A: [compartimentos/cômodos]. Área total construída: [área_total_construída]m².</p>
+<p><b>02. <u>COM HABITE-SE</u>:</b><br>
+Tudo conforme Habite-se n° [nº_habite-se], datado de [data_extenso_habite-se], junto à Certidão Narrativa [ver_o_título_da_narrativa] emitida em [data_de_emissão_da_narrativa], código [nº_do_código], ambos expedidos pela Prefeitura Municipal de Petrolina-PE.</p>
+<p style="text-align:center"><b>OU</b></p>
+<p><b>02. <u>SEM HABITE-SE - IMÓVEL DECADENTE - NÃO FAZER MENÇÃO A CONSTRUÇÃO SER DECADENTE</u>:</b><br>
+<u>SE EMITIDAS EM DIAS DISTINTOS</u>:<br>
+Tudo conforme Certidão de Lançamento emitida em [data_de_emissão], com código [código], junto à Certidão de Área Construída emitida em [data_de_emissão], com código [código], expedidas pela Prefeitura Municipal de Petrolina-PE.</p>`
+  },
+  {
+    id: 'sample-2',
+    name: 'Encerramento de matrícula - DUPLICIDADE',
+    category: 'Abertura, registro e averbação',
+    registroAv: 'Av. encerramento',
+    text: `<p>AV-[nº_av]-[nº_matrícula] - PROTOCOLO [nº_protocolo] - [data]. <b>ENCERRAMENTO POR DUPLICIDADE</b>: Procede-se ao encerramento da presente matrícula, em razão da constatação de duplicidade com a matrícula nº [nº_matrícula_remanescente], deste mesmo Cartório, que passa a prevalecer como matrícula única do imóvel descrito, nos termos do art. 233, da Lei nº 6.015/73.</p>
+<p><b>Fundamento</b>: art. 233, da Lei nº 6.015/73; item [item], do Código de Normas da Corregedoria-Geral de Justiça do Estado de Pernambuco (CNN/PE 2023).</p>
+<p>Petrolina-PE, [data_extenso].</p>`
+  },
+  {
+    id: 'sample-3',
+    name: 'Encerramento de matrícula - INSTITUIÇÃO DE CONDOMÍNIO',
+    category: 'Abertura, registro e averbação',
+    registroAv: 'Av. encerramento',
+    text: `<p>AV-[nº_av]-[nº_matrícula] - PROTOCOLO [nº_protocolo] - [data]. <b>ENCERRAMENTO POR INSTITUIÇÃO DE CONDOMÍNIO</b>: Procede-se ao encerramento desta matrícula, em razão da instituição do condomínio edilício, registrado sob o R-[nº_registro]-[nº_matrícula], passando cada unidade autônoma a constituir matrícula própria, conforme matrículas nº [matrículas_filhotes], abertas nesta mesma data.</p>
+<p><b>Fundamento</b>: arts. 167, I, 17 e 237, da Lei nº 6.015/73; art. 1.331 e seguintes do Código Civil.</p>
+<p>Petrolina-PE, [data_extenso].</p>`
+  },
+  {
+    id: 'sample-4',
+    name: 'Endosso',
+    category: 'Títulos e documentos',
+    registroAv: '',
+    text: `<p>Registro nº [nº_registro] do Livro [livro] - [data]. <b>ENDOSSO</b>: Registra-se, neste Cartório, o endosso de [tipo_de_título] emitido por [emitente], em favor de [endossatário], no valor de R$ [valor] ([valor_extenso]), com vencimento em [data_vencimento].</p>
+<p><b>Apresentante</b>: [apresentante], inscrito no CPF/CNPJ sob o nº [cpf_cnpj].</p>
+<p><b>Fundamento</b>: art. 127, da Lei nº 6.015/73.</p>
+<p><b>Emolumentos</b>: R$ [valor_emolumentos].</p>
+<p>Petrolina-PE, [data_extenso].</p>`
+  },
+  {
+    id: 'sample-5',
+    name: 'FAR - ABERTURA DE MATRÍCULA - VIVENDAS',
+    category: 'Abertura, registro e averbação',
+    registroAv: 'Matrícula',
+    text: `<p style="text-align:center"><b>MATRÍCULA Nº [nº_matrícula] - PROTOCOLO [nº_protocolo] - [data]</b></p>
+<p><b>IMÓVEL</b>: Lote nº [nº_lote] da Quadra [letra_quadra], do Loteamento Vivendas [nome_completo_loteamento], localizado em [endereço], no bairro [bairro], Petrolina-PE, com área total de [área_total]m², com as seguintes confrontações: ao Norte, [confrontação_norte]; ao Sul, [confrontação_sul]; a Leste, [confrontação_leste]; a Oeste, [confrontação_oeste].</p>
+<p><b>PROPRIETÁRIO(S)</b>: [nome_completo], [nacionalidade], [estado_civil], [profissão], portador(a) do RG nº [nº_rg] e inscrito(a) no CPF sob o nº [nº_cpf], residente e domiciliado(a) em [endereço_completo].</p>
+<p><b>REGISTRO ANTERIOR</b>: Matrícula nº [matrícula_anterior], desta Serventia.</p>
+<p>Petrolina-PE, [data_extenso].</p>`
+  },
+  {
+    id: 'sample-6',
+    name: 'FAR - VILA REAL - COMPRA E VENDA',
+    category: 'Abertura, registro e averbação',
+    registroAv: 'R. compra e venda',
+    text: `<p>R-[nº_registro]-[nº_matrícula] - PROTOCOLO [nº_protocolo] - [data]. <b>COMPRA E VENDA</b>: Pela Escritura Pública de Compra e Venda lavrada em [data_escritura], no Livro [livro_notas], folhas [folhas], do [tabelionato_origem], <b>[nome_vendedor]</b>, [qualificação_vendedor], vendeu a <b>[nome_comprador]</b>, [qualificação_comprador], pelo valor de R$ [valor] ([valor_extenso]), o imóvel objeto desta matrícula.</p>
+<p><b>ITBI</b>: Recolhido conforme guia nº [nº_itbi], no valor de R$ [valor_itbi], em [data_pgto_itbi].</p>
+<p><b>Fundamento</b>: art. 167, I, 29, da Lei nº 6.015/73; art. 1.245, do Código Civil.</p>
+<p>Petrolina-PE, [data_extenso].</p>`
+  }
+];
+
+// ============== SANITIZAÇÃO ==============
+// Remove apenas o que é perigoso, mantendo a formatação útil (negrito, itálico, listas, alinhamento, cor, fonte, tamanho).
+function sanitizeHtml(html) {
+  if (!html) return '';
+  // remover comentários (incluindo os condicionais do MS Office)
+  html = html.replace(/<!--[\s\S]*?-->/g, '');
+  // remover scripts, styles, iframes, objects, embeds
+  html = html.replace(/<(script|style|iframe|object|embed|link|meta)[\s\S]*?<\/\1>/gi, '');
+  html = html.replace(/<(script|style|iframe|object|embed|link|meta)[^>]*\/?>/gi, '');
+  // remover tags namespaced do Office: <o:p>, <w:something>, etc.
+  html = html.replace(/<\/?[a-z]+:[a-z]+[^>]*>/gi, '');
+  // remover atributos on* (event handlers)
+  html = html.replace(/\son[a-z]+\s*=\s*"[^"]*"/gi, '');
+  html = html.replace(/\son[a-z]+\s*=\s*'[^']*'/gi, '');
+  html = html.replace(/\son[a-z]+\s*=\s*[^\s>]+/gi, '');
+  // remover javascript: em href/src
+  html = html.replace(/(href|src)\s*=\s*"javascript:[^"]*"/gi, '$1="#"');
+  html = html.replace(/(href|src)\s*=\s*'javascript:[^']*'/gi, "$1='#'");
+  // limpar atributos com mso-* dentro de style
+  html = html.replace(/style="([^"]*)"/gi, (match, styles) => {
+    const cleaned = styles
+      .split(';')
+      .filter(s => s.trim() && !/mso-|^\s*(margin-top|margin-bottom):\s*0/i.test(s))
+      .join(';');
+    return cleaned ? `style="${cleaned}"` : '';
+  });
+  // remover classes Mso* do Word
+  html = html.replace(/class\s*=\s*"[^"]*Mso[^"]*"/gi, '');
+  html = html.replace(/class\s*=\s*'[^']*Mso[^']*'/gi, '');
+  return html;
+}
+
+// ============== PERSISTÊNCIA ==============
+function load() {
+  try {
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      // migração da v1 (texto plain) para v2 (html)
+      const legacy = localStorage.getItem(LEGACY_KEY);
+      if (legacy) {
+        const old = JSON.parse(legacy);
+        minutas = old.map(m => ({
+          ...m,
+          text: convertPlainToHtml(m.text)
+        }));
+        save();
+        return;
+      }
+      minutas = [...SAMPLE_MINUTAS];
+      save();
+      return;
+    }
+    minutas = JSON.parse(raw);
+  } catch (e) {
+    console.error('Erro ao carregar minutas:', e);
+    minutas = [...SAMPLE_MINUTAS];
+  }
+}
+
+function convertPlainToHtml(text) {
+  if (!text) return '';
+  // se já parece html, retorna como está
+  if (/<\/?(p|div|br|b|i|u|span|strong|em)[\s>]/i.test(text)) return text;
+  // converte texto plain em parágrafos
+  const escaped = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  return escaped
+    .split(/\n\n+/)
+    .map(para => '<p>' + para.replace(/\n/g, '<br>') + '</p>')
+    .join('');
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(minutas));
+  } catch (e) {
+    toast('Erro ao salvar. Verifique o espaço do navegador.', 'error');
+  }
+}
+
+// ============== RENDERIZAÇÃO ==============
+function getCategories() {
+  const cats = new Set(minutas.map(m => m.category).filter(Boolean));
+  return Array.from(cats).sort();
+}
+
+function updateCategoryDropdown() {
+  const select = document.getElementById('categoryFilter');
+  const datalist = document.getElementById('categoryList');
+  const currentVal = select.value;
+  const cats = getCategories();
+
+  select.innerHTML = '<option value="">Todas as categorias</option>';
+  datalist.innerHTML = '';
+  cats.forEach(cat => {
+    const opt = document.createElement('option');
+    opt.value = cat;
+    opt.textContent = cat;
+    select.appendChild(opt);
+
+    const dlOpt = document.createElement('option');
+    dlOpt.value = cat;
+    datalist.appendChild(dlOpt);
+  });
+  if (cats.includes(currentVal)) select.value = currentVal;
+}
+
+function getPlainText(html) {
+  const div = document.createElement('div');
+  div.innerHTML = html || '';
+  return div.textContent || '';
+}
+
+function renderList() {
+  const list = document.getElementById('minutaList');
+  const search = document.getElementById('searchInput').value.toLowerCase().trim();
+  const category = document.getElementById('categoryFilter').value;
+
+  let filtered = minutas;
+  if (category) filtered = filtered.filter(m => m.category === category);
+  if (search) filtered = filtered.filter(m =>
+    m.name.toLowerCase().includes(search) ||
+    (m.category || '').toLowerCase().includes(search) ||
+    getPlainText(m.text || '').toLowerCase().includes(search)
+  );
+
+  filtered.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+
+  document.getElementById('minutaCount').textContent = filtered.length;
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty-list">Nenhuma minuta encontrada.<br><small>Tente alterar os filtros ou crie uma nova.</small></div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(m => `
+    <div class="minuta-item ${m.id === selectedId ? 'active' : ''}" onclick="selectMinuta('${m.id}')">
+      <span class="name">${escapeHtml(m.name)}</span>
+      <span class="category">${escapeHtml(m.category || 'Sem categoria')}</span>
+    </div>
+  `).join('');
+}
+
+function selectMinuta(id) {
+  selectedId = id;
+  const minuta = minutas.find(m => m.id === id);
+  if (!minuta) return;
+  renderList();
+  renderContent(minuta);
+}
+
+function renderContent(m) {
+  const area = document.getElementById('contentArea');
+  area.innerHTML = `
+    <div class="content-header">
+      <div class="content-title">
+        <h2>${escapeHtml(m.name)}</h2>
+        <div class="meta">
+          ${escapeHtml(m.category || 'Sem categoria')}
+          ${m.registroAv ? ' &middot; ' + escapeHtml(m.registroAv) : ''}
+        </div>
+      </div>
+      <div class="content-actions">
+        <button class="btn btn-outline" onclick="editMinuta('${m.id}')">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Editar
+        </button>
+        <button class="btn btn-primary btn-large" onclick="copyText('${m.id}')">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copiar
+        </button>
+      </div>
+    </div>
+    <div class="content-body">
+      <div class="text-display" id="textDisplay"></div>
+    </div>
+  `;
+  // renderizar conteúdo com destaques visuais (variáveis e "OU")
+  const display = document.getElementById('textDisplay');
+  display.innerHTML = m.text || '';
+  highlightVariables(display);
+  highlightOuDividers(display);
+}
+
+// percorre o DOM marcando variáveis [xxx] em nós de texto
+function highlightVariables(root) {
+  function isInsideVariable(node) {
+    let p = node.parentNode;
+    while (p && p !== root) {
+      if (p.classList && p.classList.contains('variable')) return true;
+      p = p.parentNode;
+    }
+    return false;
+  }
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  const toProcess = [];
+  let n;
+  while ((n = walker.nextNode())) {
+    if (!isInsideVariable(n) && /\[[^\]]+\]/.test(n.nodeValue)) {
+      toProcess.push(n);
+    }
+  }
+  toProcess.forEach(textNode => {
+    const parts = textNode.nodeValue.split(/(\[[^\]]+\])/);
+    const frag = document.createDocumentFragment();
+    parts.forEach(part => {
+      if (/^\[[^\]]+\]$/.test(part)) {
+        const span = document.createElement('span');
+        span.className = 'variable';
+        span.textContent = part;
+        frag.appendChild(span);
+      } else if (part) {
+        frag.appendChild(document.createTextNode(part));
+      }
+    });
+    textNode.parentNode.replaceChild(frag, textNode);
+  });
+}
+
+// destaca parágrafos contendo apenas "OU"
+function highlightOuDividers(root) {
+  root.querySelectorAll('p, div').forEach(el => {
+    const txt = el.textContent.trim();
+    if (txt === 'OU' || txt === 'Ou') {
+      el.classList.add('ou-divider');
+    }
+  });
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+// ============== COPIAR COM FORMATAÇÃO ==============
+async function copyText(id) {
+  const m = minutas.find(x => x.id === id);
+  if (!m) return;
+
+  // monta versão HTML (com cabeçalho que estabelece a formatação herdada)
+  const htmlContent = `<div style="font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.5;">${m.text}</div>`;
+  const plainContent = getPlainText(m.text)
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  // tentar Clipboard API moderna (preserva formatação para o Word)
+  if (navigator.clipboard && window.ClipboardItem) {
+    try {
+      const item = new ClipboardItem({
+        'text/html': new Blob([htmlContent], { type: 'text/html' }),
+        'text/plain': new Blob([plainContent], { type: 'text/plain' })
+      });
+      await navigator.clipboard.write([item]);
+      toast('Minuta copiada com formatação ✓', 'success');
+      return;
+    } catch (err) {
+      // segue para fallback
+    }
+  }
+
+  // fallback: criar elemento temporário, selecionar e usar execCommand
+  try {
+    const div = document.createElement('div');
+    div.contentEditable = 'true';
+    div.innerHTML = htmlContent;
+    div.style.position = 'fixed';
+    div.style.left = '-99999px';
+    div.style.top = '0';
+    document.body.appendChild(div);
+
+    const range = document.createRange();
+    range.selectNodeContents(div);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+
+    document.execCommand('copy');
+
+    sel.removeAllRanges();
+    document.body.removeChild(div);
+    toast('Minuta copiada com formatação ✓', 'success');
+  } catch (err) {
+    // último recurso: texto puro
+    try {
+      await navigator.clipboard.writeText(plainContent);
+      toast('Minuta copiada (sem formatação) ✓', 'success');
+    } catch (e2) {
+      toast('Não foi possível copiar.', 'error');
+    }
+  }
+}
+
+// ============== EDITOR ==============
+function execCmd(cmd, value = null) {
+  document.execCommand(cmd, false, value);
+  document.getElementById('inputText').focus();
+}
+
+// interceptar paste para sanitizar HTML do Word/LibreOffice
+document.addEventListener('DOMContentLoaded', () => {
+  const editor = document.getElementById('inputText');
+  editor.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const cd = e.clipboardData || window.clipboardData;
+    let html = cd.getData('text/html');
+    const plain = cd.getData('text/plain');
+
+    if (html) {
+      html = sanitizeHtml(html);
+      // extrair somente o conteúdo do body, se houver
+      const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+      if (bodyMatch) html = bodyMatch[1];
+      document.execCommand('insertHTML', false, html);
+    } else if (plain) {
+      // texto plain — converter quebras em <br>
+      const escaped = plain
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\n/g, '<br>');
+      document.execCommand('insertHTML', false, escaped);
+    }
+  });
+});
+
+// ============== MODAL ==============
+function openModal(id) {
+  editingId = id || null;
+  const modal = document.getElementById('modal');
+  const title = document.getElementById('modalTitle');
+  const deleteBtn = document.getElementById('deleteBtn');
+  const editor = document.getElementById('inputText');
+
+  if (id) {
+    const m = minutas.find(x => x.id === id);
+    if (!m) return;
+    title.textContent = 'Editar minuta';
+    document.getElementById('inputName').value = m.name || '';
+    document.getElementById('inputCategory').value = m.category || '';
+    document.getElementById('inputRegistroAv').value = m.registroAv || '';
+    editor.innerHTML = m.text || '';
+    deleteBtn.style.display = 'inline-flex';
+  } else {
+    title.textContent = 'Nova minuta';
+    document.getElementById('inputName').value = '';
+    document.getElementById('inputCategory').value = '';
+    document.getElementById('inputRegistroAv').value = '';
+    editor.innerHTML = '';
+    deleteBtn.style.display = 'none';
+  }
+
+  updateCategoryDropdown();
+  modal.classList.remove('hidden');
+  setTimeout(() => document.getElementById('inputName').focus(), 50);
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.add('hidden');
+  editingId = null;
+}
+
+function editMinuta(id) { openModal(id); }
+
+function saveMinuta() {
+  const name = document.getElementById('inputName').value.trim();
+  const category = document.getElementById('inputCategory').value.trim();
+  const registroAv = document.getElementById('inputRegistroAv').value.trim();
+  const editor = document.getElementById('inputText');
+  let text = editor.innerHTML.trim();
+  const plainText = (editor.textContent || '').trim();
+
+  if (!name) {
+    toast('Informe o nome da minuta.', 'error');
+    document.getElementById('inputName').focus();
+    return;
+  }
+  if (!category) {
+    toast('Informe a categoria.', 'error');
+    document.getElementById('inputCategory').focus();
+    return;
+  }
+  if (!plainText) {
+    toast('Informe o texto da minuta.', 'error');
+    editor.focus();
+    return;
+  }
+
+  // sanitiza o HTML antes de salvar (proteção adicional)
+  text = sanitizeHtml(text);
+
+  if (editingId) {
+    const idx = minutas.findIndex(m => m.id === editingId);
+    if (idx >= 0) {
+      minutas[idx] = { ...minutas[idx], name, category, registroAv, text };
+      toast('Minuta atualizada ✓', 'success');
+    }
+  } else {
+    const newMinuta = {
+      id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+      name, category, registroAv, text
+    };
+    minutas.push(newMinuta);
+    selectedId = newMinuta.id;
+    toast('Minuta criada ✓', 'success');
+  }
+
+  save();
+  updateCategoryDropdown();
+  renderList();
+  if (selectedId) {
+    const m = minutas.find(x => x.id === selectedId);
+    if (m) renderContent(m);
+  }
+  closeModal();
+}
+
+function deleteMinuta() {
+  if (!editingId) return;
+  const m = minutas.find(x => x.id === editingId);
+  if (!m) return;
+  if (!confirm(`Tem certeza que deseja excluir a minuta "${m.name}"?\n\nEsta ação não pode ser desfeita.`)) return;
+  minutas = minutas.filter(x => x.id !== editingId);
+  if (selectedId === editingId) {
+    selectedId = null;
+    document.getElementById('contentArea').innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <h3>Nenhuma minuta selecionada</h3>
+        <p>Selecione uma minuta na barra lateral.</p>
+      </div>`;
+  }
+  save();
+  updateCategoryDropdown();
+  renderList();
+  closeModal();
+  toast('Minuta excluída.', 'success');
+}
+
+// ============== EXPORT/IMPORT ==============
+function exportData() {
+  const blob = new Blob([JSON.stringify(minutas, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const datestr = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `minutas-petrolina-${datestr}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast(`Backup exportado (${minutas.length} minutas) ✓`, 'success');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data)) throw new Error('Formato inválido');
+      const valid = data.filter(m => m.name && m.text);
+      if (valid.length === 0) {
+        toast('Nenhuma minuta válida no arquivo.', 'error');
+        return;
+      }
+      if (!confirm(`Importar ${valid.length} minuta(s)?\n\n• OK: adicionar às existentes\n• Cancelar: não importar`)) return;
+      valid.forEach(m => {
+        const item = {
+          ...m,
+          id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+          text: convertPlainToHtml(m.text)
+        };
+        minutas.push(item);
+      });
+      save();
+      updateCategoryDropdown();
+      renderList();
+      toast(`${valid.length} minuta(s) importada(s) ✓`, 'success');
+    } catch (err) {
+      toast('Arquivo inválido.', 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ============== TOAST ==============
+let toastTimer;
+function toast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ============== ATALHOS ==============
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !document.getElementById('modal').classList.contains('hidden')) {
+    closeModal();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'n' && document.getElementById('modal').classList.contains('hidden')) {
+    e.preventDefault();
+    openModal();
+  }
+});
+
+// ============== INICIALIZAÇÃO ==============
+load();
+updateCategoryDropdown();
+renderList();
+</script>
+
+</body>
+</html>
